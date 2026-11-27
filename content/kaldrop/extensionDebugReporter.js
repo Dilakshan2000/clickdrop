@@ -1,0 +1,1 @@
+(function(o){const e=o||self;e.reportKalDropExtensionDebug=function(n){return e.KalDropExtensionDebug?.maybeReportExtensionDebug?e.KalDropExtensionDebug.maybeReportExtensionDebug(n):Promise.resolve({ok:!1,skipped:"module_unavailable"})}})(typeof globalThis<"u"?globalThis:self);

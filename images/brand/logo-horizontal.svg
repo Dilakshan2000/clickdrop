@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 120" role="img" aria-label="ClickDrop">
+  <defs>
+    <linearGradient id="cd-logo-tile" x1="10" y1="8" x2="106" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff9302"/>
+      <stop offset=".55" stop-color="#f16201"/>
+      <stop offset="1" stop-color="#f84f02"/>
+    </linearGradient>
+    <linearGradient id="cd-logo-word" x1="130" y1="20" x2="430" y2="96" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffb15c"/>
+      <stop offset=".5" stop-color="#ff7a18"/>
+      <stop offset="1" stop-color="#f84f02"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="12" width="96" height="96" rx="26" fill="url(#cd-logo-tile)"/>
+  <path d="M40 51v-4.5a12 12 0 0 1 24 0V51" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  <rect x="29" y="49" width="46" height="41" rx="10" fill="#ffffff"/>
+  <g fill="none" stroke="#f16201" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M37 61h3.5l3.4 13.5h16l3.8-10"/>
+    <circle cx="46" cy="80" r="3" fill="#f16201" stroke="none"/>
+    <circle cx="60" cy="80" r="3" fill="#f16201" stroke="none"/>
+  </g>
+  <path d="M66 67l14 12.6-6.4 1.4 3.7 7-4.2 2.1-3.6-7-4.7 4.5z" fill="#0d0d14" stroke="#ffffff" stroke-width="2.3" stroke-linejoin="round"/>
+  <text x="122" y="76" font-family="Segoe UI, Avenir Next, system-ui, sans-serif" font-size="46" font-weight="800" letter-spacing="-1.8" fill="#f4f5f9">Click<tspan fill="url(#cd-logo-word)">Drop</tspan></text>
+  <text x="124" y="97" font-family="Segoe UI, Avenir Next, system-ui, sans-serif" font-size="12" font-weight="700" letter-spacing="3.6" fill="#8b5cf6">CLICK. LIST. DROP.</text>
+</svg>

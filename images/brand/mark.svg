@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="ClickDrop">
+  <defs>
+    <linearGradient id="cd-tile" x1="14" y1="10" x2="118" y2="122" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff9302"/>
+      <stop offset=".55" stop-color="#f16201"/>
+      <stop offset="1" stop-color="#f84f02"/>
+    </linearGradient>
+    <radialGradient id="cd-halo" cx="0" cy="0" r="1" gradientTransform="translate(96 34) rotate(90) scale(72)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8b5cf6" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="#ff9302"/>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#cd-tile)"/>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#cd-halo)"/>
+  <path d="M50 44v-6a14 14 0 0 1 28 0v6" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+  <rect x="38" y="42" width="52" height="48" rx="10" fill="#ffffff"/>
+  <g fill="none" stroke="#f16201" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M47 58h4l4 15h18l4-11"/>
+    <circle cx="57" cy="79" r="3.4" fill="#f16201" stroke="none"/>
+    <circle cx="72" cy="79" r="3.4" fill="#f16201" stroke="none"/>
+  </g>
+  <path d="M79 66l16 14.5-7.4 1.6 4.3 8-4.8 2.4-4.2-8-5.4 5.2z" fill="#0d0d14" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,603 @@
+<html>
+    <head>
+        <meta charset="UTF-8"/>
+        <title>ClickDrop</title>
+        <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob: filesystem:;"/>
+        <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" />
+        <link rel="stylesheet" type="text/css" href="popup.css">
+        <link rel="stylesheet" type="text/css" href="theme.css">
+        <script src="../libs/external-libs/jquery/jquery.js"></script>
+        <script src="../libs/external-libs/bootstrap/bootstrap.bundle.min.js"></script>
+        <script src="../libs/external-libs/browser-polyfill/browser-polyfill.min.js"></script>
+        <script src="../libs/external-libs/xlsx/xlsx.full.min.js"></script>
+        <script src="../libs/external-libs/papaparse/papaparse.min.js"></script>
+        <script src="../libs/utils/kaldropConfig.js"></script>
+        <script src="../libs/utils/extensionUpdate.js"></script>
+        <script src="../libs/firebase/firebase-auth.js"></script>
+        <script src="../libs/utils/functions.js"></script>
+        <script src="../libs/utils/onboarding.js"></script>
+        <script src="popup.js"></script>
+    </head>
+    <body>
+        <div class="loading-wrapper">
+            <div class="loading-ring">
+                <div></div>
+                <div></div>
+                <div></div>
+                <div></div>
+                <div></div>
+            </div>
+        </div>
+        <div id="wrapper" class="is-logged-out">
+            <div id="login">
+                <form class="login_form" novalidate>
+                    <div class="login_header">
+                        <a class="login_logo_link" target="_blank" href="http://127.0.0.1:3000/">
+                            <img src="../images/brand/logo-horizontal.svg" alt="ClickDrop">
+                        </a>
+                        <h1 class="login_title">Welcome to ClickDrop</h1>
+                        <div id="saved_account_block" class="saved_account_block">
+                            <p id="saved_login_email" class="saved_account_email"></p>
+                            <button type="button" id="not_me_button" class="saved_account_switch">Not you?</button>
+                        </div>
+                    </div>
+
+                    <div id="email_field_wrapper" class="login_field email_field_wrapper">
+                        <label class="login_sr_only" for="email">Email</label>
+                        <input type="email" id="email" placeholder="Email" autocomplete="username"/>
+                    </div>
+
+                    <div class="login_field password_field_wrapper">
+                        <label class="login_sr_only" for="password">Password</label>
+                        <input type="password" id="password" placeholder="Password" autocomplete="current-password"/>
+                        <button id="toggle_password_visibility" type="button" aria-label="Show password" data-tooltip="Show password">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+
+                    <div id="confirm_password_wrapper" class="login_field password_field_wrapper" style="display: none;">
+                        <label class="login_sr_only" for="confirm_password">Confirm Password</label>
+                        <input type="password" id="confirm_password" placeholder="Confirm password" autocomplete="new-password"/>
+                    </div>
+
+                    <div class="login_options">
+                        <div class="login_remember_block">
+                            <label class="label_checkbox login_remember_label">
+                                <input type="checkbox" class="checkbox" id="remember"/>
+                                Sync sign-in across browsers
+                            </label>
+                            <button
+                                type="button"
+                                id="remember_info"
+                                class="login_remember_info_btn"
+                                aria-label="About sync sign-in: Uncheck to keep sign-in on this browser only."
+                                data-tooltip="Uncheck to keep sign-in on this browser only."
+                            >
+                                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <a id="forgot_password_link" class="login_forgot_link" href="#">Forgot password?</a>
+                    </div>
+
+                    <div id="error_message" class="login_error" role="alert" hidden>
+                        <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                        <span class="login_error_text"></span>
+                    </div>
+
+                    <button type="submit" id="login_button">
+    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/></polyline><line x1="15" y1="12" x2="3" y2="12"/></svg>
+    <span>Sign in</span>
+</button>
+
+                    <p class="login_signup_prompt">
+                        <span id="auth_mode_prompt_text">No account?</span>
+                        <a id="toggle_signup_link" href="#">Sign up</a>
+                    </p>
+
+                    <div id="login_status" class="login_sr_only" aria-live="polite"></div>
+                </form>
+            </div>
+            <div id="nav_bar_wrapper">
+                <ul>
+                    <li class="logo">
+                        <a class="nav_logo" target="_blank" href="http://127.0.0.1:3000/" aria-label="ClickDrop Home">
+                            <img src="../images/brand/mark.svg" alt="ClickDrop" width="56" height="56">
+                        </a>
+                        <div class="current_version">Cur. Version:</div>
+                    </li>
+                    <li class="active"><a id="products_li" href="#"><i class="fa-solid fa-box"></i><span>Products</span></a></li>
+                    <!-- <li><a id="kalgrid_li" href="#"><i class="fa-solid fa-table-cells"></i><span>KalGrid</span></a></li> -->
+                    <li><a id="bulk_li" href="#"><i class="fa-solid fa-layer-group"></i><span>Bulk</span></a></li>
+                    <li><a id="messages_li" href="#"><i class="fa-solid fa-envelope"></i><span>Messages</span></a></li>
+                    <li><a target="_blank" href="https://firetitle.net/title-builder/"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Title Builder</span><i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></a></li>
+                    <li><a id="fixed_item_specifics_li" href="#"><i class="fa-solid fa-tags"></i><span>Item Specifics</span></a></li>
+                    <li><a id="settings_li" href="#"><i class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+                    <li><a id="contact_li" href="#"><i class="fa-solid fa-address-card"></i><span>Contact Us</span></a></li>
+                    <li><a id="logout_button" href="#"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Logout</span></a></li>
+                </ul>
+                <a id="chat_link" target="_blank" href="http://127.0.0.1:3000/?chat_mode=show">
+                    <i class="fa-regular fa-comment-dots"></i>
+                    <span>Contact Support</span>
+                </a>
+            </div>
+            <div id="content">
+                <div id="extension_update_banner_mount" hidden></div>
+                <div id="kd_extension_onboarding_mount" hidden></div>
+                <div id="products">
+                    <h3 class="page_title">Products</h3>
+                    <div class="actions">
+                        <div class="search_field">
+                            <i class="fa-solid fa-magnifying-glass search_field_icon" aria-hidden="true"></i>
+                            <input id="product_name" type="text" placeholder="Search products"/>
+                        </div>
+                        <a href="#products_more" class="more kd-icon-btn" id="more_down" aria-label="Import / Export"><i class="fa-solid fa-chevron-down"></i></a>
+                    </div>
+                    <div class="table"></div>
+                    <div class="nav_links">
+                        <a id="nav_link_previous" class="nav_link" href="#"><i class="fa-solid fa-chevron-left"></i><span>Previous</span></a>
+                        <a id="nav_link_next" class="nav_link" href="#"><span>Next</span><i class="fa-solid fa-chevron-right"></i></a>
+                    </div>
+                    <div id="products_more">
+                        <div id="products_more_header">
+                            <h3>Import/Export Products</h3>
+                            <a href="#" class="more header_up" id="more_up" aria-label="Collapse"><i class="fa-solid fa-chevron-down"></i></a>
+                        </div>
+                        <div class="kd-btn-row">
+                            <button type="button" id="import_products_from_file" class="kd-btn kd-btn--primary">
+    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    <span>Import from CSV</span>
+</button>
+                            <button type="button" id="export_products_from_file" class="kd-btn kd-btn--secondary">
+    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    <span>Export to CSV</span>
+</button>
+                        </div>
+                        <div id="import_products_csv_dropzone" class="kd-csv-dropzone" role="button" tabindex="0" aria-label="Drop a CSV file to import products">
+                            <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+                            <span>Or drop a <strong>CSV</strong> file here</span>
+                        </div>
+                        <span id="import_export_products_status"></span>
+                        <details class="csv_instructions">
+                            <summary class="csv_instructions_title">CSV format</summary>
+                            <div class="csv_instructions_scroll">
+                                <div class="csv_instructions_body">
+                                <p>Your file must include a header row with these columns (column order does not matter; column names are case&#8209;insensitive). Use this when importing products that are already on your store:</p>
+                                <ul>
+                                    <li><b>Name</b> &ndash; product title used for the eBay listing.</li>
+                                    <li><b>Supplier</b> &ndash; one of: <code>AliExpress</code>, <code>eBay</code>, <code>Banggood</code>, <code>DHgate</code>, <code>CJDropshipping</code>, <code>Costway</code>, <code>COCOS_Fashion</code>, <code>COCOS_Trade</code>.</li>
+                                    <li><b>Supplier Link</b> &ndash; direct URL to the product page on the supplier site.</li>
+                                    <li><b>eBay Link</b> &ndash; <i>(optional)</i> URL of an existing eBay listing to relist or link from.</li>
+                                    <li><b>Image</b> &ndash; main image URL from the supplier&rsquo;s CDN, or a ClickDrop image link.</li>
+                                </ul>
+                                <p class="csv_instructions_hint">Click the example below to zoom in.</p>
+                                </div>
+                            </div>
+                        </details>
+                        <img id="import_example" src="../images/import_from_csv_example.png" alt="Example CSV file layout"/>
+                        <div id="modal">
+                            <span id="close">&times;</span>
+                            <a target="_blank" href="../images/import_from_csv_example.png"><img id="modal_img"></a>
+                            <div id="caption"></div>
+                        </div>
+                        <div id="products_more_one_product">
+                            <h3>Import a Product</h3>
+                            <input type="text" id="supplier_link" placeholder="Supplier Product Link"/>
+                            <input type="text" id="ebay_product_link" placeholder="eBay Product Link"/>
+                            <button type="button" id="import_product" class="kd-btn kd-btn--primary">
+    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <span>Import Product</span>
+</button>
+                        </div>
+                        <span id="import_product_status"></span>
+                    </div>
+                </div>
+                <div id="kalgrid" style="display: none;">
+                    <div class="notConnectedToIntegration">
+                        <span class="pageTitle">Connect to ClickGrid</span>
+                        <span class="iconContainer"><img src="../images/integrations/kalgrid-icon.svg" /></span>
+                        <a target="_blank" href="http://127.0.0.1:3000/main/index.php?page=kalgrid" class="buttonStyle">Connect</a>
+                    </div>
+                    <div class="connectedToIntegration">
+                        <table class="serversTable"></table>
+                        <input id="disconnectFromKalGrid" type="submit" value="Disconnect"/>
+                        <span class="integrationStatus"></span>
+                    </div>
+                </div>
+                <div id="bulk" style="display: none;">
+                    <div class="page_title_row">
+                        <h3 class="page_title">Bulk</h3>
+                        <button
+                            type="button"
+                            id="bulk_listing_prefs_toggle"
+                            class="kd-icon-btn bulk_prefs_toggle"
+                            aria-label="Bulk upload options"
+                            aria-expanded="false"
+                            aria-controls="bulk_listing_prefs"
+                            data-tooltip="Bulk upload options"
+                        >
+                            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div class="bulk_listing_prefs" id="bulk_listing_prefs" hidden>
+                        <label class="bulk_pref" for="bulk_concurrent_count">
+                            <span class="bulk_pref_label">Upload at once</span>
+                            <input
+                                type="number"
+                                id="bulk_concurrent_count"
+                                class="custom_input bulk_concurrent_input"
+                                min="1"
+                                max="5"
+                                step="1"
+                                autocomplete="off"
+                                aria-label="Number of products to upload at once"
+                            />
+                            <span class="bulk_pref_hint">tabs (1–5)</span>
+                        </label>
+                        <label class="bulk_pref bulk_pref--checkbox label_checkbox" for="bulk_remove_after_upload">
+                            <input type="checkbox" class="checkbox" id="bulk_remove_after_upload"/>
+                            <span>Remove from bulk list after each upload</span>
+                        </label>
+                    </div>
+                    <div class="actions">
+                        <div class="search_field">
+                            <i class="fa-solid fa-magnifying-glass search_field_icon" aria-hidden="true"></i>
+                            <input id="bulk_product_name" type="text" placeholder="Search products"/>
+                        </div>
+                        <button type="button" id="list_all" class="kd-btn kd-btn--primary" data-tooltip="List all products">
+    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    <span>List All</span>
+</button>
+                        <button type="button" id="stop_listing" class="kd-btn kd-btn--danger" data-tooltip="Stop listing">
+    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+    <span>Stop</span>
+</button>
+                        <button type="button" id="clear_bulk_list" class="kd-btn kd-btn--danger" data-tooltip="Delete all products">
+    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+    <span>Clear</span>
+</button>
+                        <div><a href="#bulk_products_more" class="more kd-icon-btn" id="more_down" aria-label="Import"><i class="fa-solid fa-chevron-down"></i></a></div>
+                    </div>
+                    <div class="table"></div>
+                    <div class="nav_links">
+                        <a id="bulk_nav_link_previous" class="nav_link" href="#"><i class="fa-solid fa-chevron-left"></i><span>Previous</span></a>
+                        <a id="bulk_nav_link_next" class="nav_link" href="#"><span>Next</span><i class="fa-solid fa-chevron-right"></i></a>
+                    </div>
+                    <div id="bulk_products_more">
+                        <div id="products_more_header">
+                            <h3>Import Products</h3>
+                            <a href="#" class="more header_up" id="more_up" aria-label="Collapse"><i class="fa-solid fa-chevron-down"></i></a>
+                        </div>
+                        <div class="kd-btn-row">
+                            <button type="button" id="import_bulk_products_from_file" class="kd-btn kd-btn--primary">
+    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    <span>Import from CSV</span>
+</button>
+                        </div>
+                        <div id="import_bulk_csv_dropzone" class="kd-csv-dropzone" role="button" tabindex="0" aria-label="Drop a CSV or Excel file to import bulk products">
+                            <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+                            <span>Or drop a <strong>CSV</strong> or <strong>Excel</strong> file here</span>
+                        </div>
+                        <span id="import_bulk_products_status"></span>
+                        <details class="csv_instructions">
+                            <summary class="csv_instructions_title">CSV format</summary>
+                            <div class="csv_instructions_scroll">
+                                <div class="csv_instructions_body">
+                                <p>Your file must include a header row with these columns (column order does not matter; header names are matched as <code>Name</code>, <code>Supplier</code>, <code>Supplier Link</code>, and <code>Image</code>). Use this for the bulk list&mdash;products you have not listed on eBay yet, so no eBay listing URL is needed:</p>
+                                <ul>
+                                    <li><b>Name</b> &ndash; working title for the product in KalDrop.</li>
+                                    <li><b>Supplier</b> &ndash; one of: <code>AliExpress</code>, <code>eBay</code>, <code>Banggood</code>, <code>DHgate</code>, <code>CJDropshipping</code>, <code>Costway</code>, <code>COCOS_Fashion</code>, <code>COCOS_Trade</code>.</li>
+                                    <li><b>Supplier Link</b> &ndash; direct URL to the product page on the supplier site.</li>
+                                    <li><b>Image</b> &ndash; main image URL from the supplier&rsquo;s CDN, or a ClickDrop image link.</li>
+                                </ul>
+                                <p class="csv_instructions_hint">Click the example below to zoom in.</p>
+                                </div>
+                            </div>
+                        </details>
+                        <img id="import_example" src="../images/import_from_csv_example.png" alt="Example CSV file layout"/>
+                        <div id="modal">
+                            <span id="close">&times;</span>
+                            <a target="_blank" href="../images/import_from_csv_example.png"><img id="modal_img"></a>
+                            <div id="caption"></div>
+                        </div>
+                        <div id="products_more_one_product">
+                            <h3>Import a Product</h3>
+                            <input type="text" id="bulk_supplier_link" placeholder="Supplier Product Link"/>
+                            <button type="button" id="import_bulk_product" class="kd-btn kd-btn--primary"><i class="fa-solid fa-circle-plus"></i><span>Import Product</span></button>
+                        </div>
+                        <span id="import_bulk_product_status"></span>
+                    </div>
+                </div>
+                <div id="messages" style="display: none;">
+                    <h3 class="page_title">Messages</h3>
+                    <div id="messages_create_new">
+                        <h3>Create a new message</h3>
+                        <input id="subject" type="text" placeholder="Subject" autocomplete="off"/>
+                        <textarea placeholder="Message"></textarea>
+                        <div id="actions">
+                            <input id="create_new_message" type="submit" value="Create a new message"/>
+                            <span id="new_message_status"></span>
+                        </div>
+                    </div>
+                    <div id="messages_edit">
+                        <h3>Edit a saved message</h3>
+                        <p class="messages_section_intro">Pick one of your saved messages to update or delete it.</p>
+                        <div id="messages_main"></div>
+                    </div>
+                    <div id="messages_map">
+                        <h3>Map</h3>
+                        <p class="messages_map_intro">Click a placeholder to insert it into the focused field. It will be replaced automatically when the message is sent.</p>
+                        <ul class="messages_map_list">
+                            <li>
+                                <span class="messages_map_label">Buyer name</span>
+                                <code class="messages_map_var">{buyer}</code>
+                            </li>
+                            <li>
+                                <span class="messages_map_label">Feedback Link</span>
+                                <code class="messages_map_var">{feedback_link}</code>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div id="fixed_item_specifics" style="display: none;">
+                    <h3 class="page_title">Item Specifics</h3>
+                    <p class="item_specifics_page_hint">Force specifics onto every eBay upload, or skip names copied from the supplier listing.</p>
+
+                    <section class="item_specifics_card" aria-labelledby="item_specifics_include_title">
+                        <div class="item_specifics_card_header">
+                            <div>
+                                <h4 id="item_specifics_include_title">Always include</h4>
+                                <p class="item_specifics_section_hint">Added on every upload. Overrides the original when the name matches.</p>
+                            </div>
+                            <div class="item_specifics_card_actions">
+                                <span id="include_item_specifics_count" class="item_specifics_count" aria-live="polite">0</span>
+                                <button type="button" id="include_item_specifics_search_toggle" class="kd-icon-btn" aria-label="Search included" data-tooltip="Search" aria-expanded="false">
+                                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                </button>
+                                <button type="button" id="include_item_specifics_add_toggle" class="kd-icon-btn" aria-label="Add included item specific" data-tooltip="Add" aria-expanded="false">
+                                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="include_item_specifics_search_panel" class="item_specifics_panel" hidden>
+                            <div class="search_field item_specifics_search_field">
+                                <i class="fa-solid fa-magnifying-glass search_field_icon" aria-hidden="true"></i>
+                                <input id="include_item_specifics_search" type="text" placeholder="Search included…" autocomplete="off"/>
+                            </div>
+                        </div>
+                        <div id="include_item_specifics_add_panel" class="item_specifics_panel" hidden>
+                            <div id="add_new" class="item_specifics_add_row">
+                                <input type="text" id="new_item_specific_name" placeholder="Name" autocomplete="off"/>
+                                <input type="text" id="new_item_specific_value" placeholder="Value" autocomplete="off"/>
+                                <input id="add_new_item_specific" class="button_green" type="submit" value="Add"/>
+                            </div>
+                        </div>
+                        <div id="info_div" class="info"></div>
+                        <div id="list" class="item_specifics_chip_list"></div>
+                        <div id="include_item_specifics_empty" class="item_specifics_empty" hidden>No included item specifics yet.</div>
+                        <div id="include_item_specifics_no_results" class="item_specifics_empty" hidden>No matches for that search.</div>
+                    </section>
+
+                    <section class="item_specifics_card item_specifics_card--avoid" aria-labelledby="item_specifics_avoid_title">
+                        <div class="item_specifics_card_header">
+                            <div>
+                                <h4 id="item_specifics_avoid_title">Avoid from original listing</h4>
+                                <p class="item_specifics_section_hint">Strip these names from the supplier product before upload.</p>
+                            </div>
+                            <div class="item_specifics_card_actions">
+                                <span id="excluded_item_specifics_count" class="item_specifics_count" aria-live="polite">0</span>
+                                <button type="button" id="excluded_item_specifics_search_toggle" class="kd-icon-btn" aria-label="Search avoided" data-tooltip="Search" aria-expanded="false">
+                                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                </button>
+                                <button type="button" id="excluded_item_specifics_add_toggle" class="kd-icon-btn" aria-label="Add avoided name" data-tooltip="Add" aria-expanded="false">
+                                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="excluded_item_specifics_search_panel" class="item_specifics_panel" hidden>
+                            <div class="search_field item_specifics_search_field">
+                                <i class="fa-solid fa-magnifying-glass search_field_icon" aria-hidden="true"></i>
+                                <input id="excluded_item_specifics_search" type="text" placeholder="Search avoided…" autocomplete="off"/>
+                            </div>
+                        </div>
+                        <div id="excluded_item_specifics_add_panel" class="item_specifics_panel" hidden>
+                            <div id="add_excluded_item_specific" class="item_specifics_add_row">
+                                <input type="text" id="new_excluded_item_specific_name" placeholder="Name to skip" autocomplete="off"/>
+                                <input id="add_new_excluded_item_specific" class="button_green" type="submit" value="Add"/>
+                            </div>
+                        </div>
+                        <div id="excluded_info_div" class="info"></div>
+                        <div id="excluded_list" class="item_specifics_chip_list"></div>
+                        <div id="excluded_item_specifics_empty" class="item_specifics_empty" hidden>Nothing avoided yet — tap + to add names.</div>
+                        <div id="excluded_item_specifics_no_results" class="item_specifics_empty" hidden>No matches for that search.</div>
+                    </section>
+                </div>
+                <div id="settings" style="display: none;">
+                    <div id="settings_main">
+                    <h3 class="page_title">Settings</h3>
+                    <div class="topWrapper">
+                        <table>
+                            <tr>
+                                <td>Profit (Percentages):</td>
+                                <td><input type="text" maxlength="5" id="profit_p" class="custom_input" autocomplete="off"/></td>
+                            </tr>
+                            <tr>
+                                <td>Break Even (Percentages):</td>
+                                <td><input type="text" maxlength="5" id="break_even_p" class="custom_input" autocomplete="off"/></td>
+                            </tr>
+                            <tr>
+                                <td>Quantity:</td>
+                                <td><input type="text" maxlength="4" id="quantity" class="custom_input" autocomplete="off"/></td>
+                            </tr>
+                            <tr>
+                                <td>Listing Type:</td>
+                                <td>
+                                    <select id="listing_type">
+                                        <option value="fixed">Fixed Price</option>
+                                        <option value="auction">Auction</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <label class="label_checkbox">
+                        <input type="checkbox" class="checkbox" id="round_prices"/>
+                        Round Prices
+                    </label>
+                    <label class="label_checkbox">
+                        <input type="checkbox" class="checkbox" id="check_desc_photos"/>
+                        Automatically import photos from the description
+                    </label>
+                    <label class="label_checkbox">
+                        <input type="checkbox" class="checkbox" id="duplicate_images_to_max"/>
+                        Duplicate images to max
+                    </label>
+                    <div class="space_between_lines"></div>
+                    <h3 class="page_title">eBay Websites</h3>
+                    <div id="site_zones">
+                        <div class="site_zone_div">
+                            <input type="radio" name="site_zones" value="US" id="option_1" checked="checked"/>
+                            <label for="option_1" data-tooltip="United States" aria-label="United States">
+                                <img src="../images/flags/us.png" alt="United States"/>
+                            </label>
+                        </div>
+                        <div class="site_zone_div">
+                            <input type="radio" name="site_zones" value="UK" id="option_2"/>
+                            <label for="option_2" data-tooltip="United Kingdom" aria-label="United Kingdom">
+                                <img src="../images/flags/uk.jpg" alt="United Kingdom"/>
+                            </label>
+                        </div>
+                        <div class="site_zone_div">
+                            <input type="radio" name="site_zones" value="DE" id="option_3"/>
+                            <label for="option_3" data-tooltip="Germany" aria-label="Germany">
+                                <img src="../images/flags/germany.png" alt="Germany"/>
+                            </label>
+                        </div>
+                        <div class="site_zone_div">
+                            <input type="radio" name="site_zones" value="FR" id="option_4"/>
+                            <label for="option_4" data-tooltip="France" aria-label="France">
+                                <img src="../images/flags/france.png" alt="France"/>
+                            </label>
+                        </div>
+                        <div class="site_zone_div">
+                            <input type="radio" name="site_zones" value="AU" id="option_5"/>
+                            <label for="option_5" data-tooltip="Australia" aria-label="Australia">
+                                <img src="../images/flags/australia.png" alt="Australia"/>
+                            </label>
+                        </div>
+                        <div class="site_zone_div">
+                            <input type="radio" name="site_zones" value="CA" id="option_6"/>
+                            <label for="option_6" data-tooltip="Canada" aria-label="Canada">
+                                <img src="../images/flags/canada.png" alt="Canada"/>
+                            </label>
+                        </div>
+                        <div class="site_zone_div">
+                            <input type="radio" name="site_zones" value="ES" id="option_7"/>
+                            <label for="option_7" data-tooltip="Spain" aria-label="Spain">
+                                <img src="../images/flags/spain.png" alt="Spain"/>
+                            </label>
+                        </div>
+                        <div class="site_zone_div">
+                            <input type="radio" name="site_zones" value="IT" id="option_8"/>
+                            <label for="option_8" data-tooltip="Italy" aria-label="Italy">
+                                <img src="../images/flags/italy.png" alt="Italy"/>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="settings_option_with_hint">
+                        <label class="label_checkbox" for="fetch_supplier_in_ebay_site_language">
+                            <input type="checkbox" class="checkbox" id="fetch_supplier_in_ebay_site_language"/>
+                            Same language as selected eBay site
+                        </label>
+                        <button
+                            type="button"
+                            class="settings_hint_btn"
+                            aria-label="AliExpress only — changes product language, not ship-to country"
+                            data-tooltip="AliExpress only — changes product language, not ship-to country"
+                        >
+                            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div class="space_between_lines"></div>
+                    <button type="button" id="open_template_picker" class="settings_template_open_btn">
+                        <span class="settings_template_open_btn__thumb" id="selected_template_thumb" aria-hidden="true"></span>
+                        <span class="settings_template_open_btn__text">Choose listing template</span>
+                        <i class="fa-solid fa-chevron-right settings_template_open_btn__icon" aria-hidden="true"></i>
+                    </button>
+                    <input type="submit" value="Save" id="save_settings"/>
+                    <span id="settings_status"></span>
+                    </div>
+                    <div id="template_picker">
+                        <div class="template_picker_header">
+                            <button type="button" id="template_picker_back" class="kd-icon-btn" aria-label="Back to settings" data-tooltip="Back to settings">
+                                <i class="fa-solid fa-arrow-left"></i>
+                            </button>
+                            <h3 class="page_title">Choose listing template</h3>
+                        </div>
+                        <div id="modal" class="t_modal">
+                            <span id="close">&times;</span>
+                            <a href="#"><img id="modal_img"></a>
+                            <div id="caption"></div>
+                        </div>
+                        <div id="templates"></div>
+                    </div>
+                    <div id="template_preferences" style="display: none;">
+                        <div class="template_preferences_header">
+                            <h3>Edit Template Preferences</h3>
+                            <button type="button" id="template_preferences_back" class="kd-icon-btn" aria-label="Back to templates" data-tooltip="Back to templates">
+                                <i class="fa-solid fa-arrow-left"></i>
+                            </button>
+                        </div>
+                        <div id="template_preferences_body"></div>
+                        <div><span id="template_status"></span></div>
+                        <div id="actions">
+                            <div>
+                                <input type="submit" value="Save" id="apply_button"/>
+                                <input type="submit" value="Reset" id="reset_button"/>
+                            </div>
+                            <div><input type="submit" value="Back" id="settings_back_button"/></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="contact" style="display: none;">
+                    <div class="contact_card">
+                        <div class="contact_card_icon"><i class="fa-solid fa-headset"></i></div>
+                        <h3 class="page_title">Contact Us</h3>
+                        <p>At ClickDrop, our customers deserve the best.</p>
+                        <p>We have set up a live chat on our website <a target="_blank" href="http://127.0.0.1:3000/">the local mock website</a>.</p>
+                        <p class="contact_card_hours"><i class="fa-regular fa-clock"></i> Our customer support is available <strong>24/6</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="kd_confirm_modal" class="kd-modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="kd_confirm_title">
+            <div class="kd-modal-backdrop"></div>
+            <div class="kd-modal-card" role="document">
+                <div class="kd-modal-icon" id="kd_confirm_icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <h3 class="kd-modal-title" id="kd_confirm_title">Are you sure?</h3>
+                <div class="kd-modal-body" id="kd_confirm_message"></div>
+                <div class="kd-modal-actions">
+                    <button type="button" class="kd-btn kd-btn--secondary" id="kd_confirm_cancel">
+                        <i class="fa-solid fa-xmark"></i><span>Cancel</span>
+                    </button>
+                    <button type="button" class="kd-btn kd-btn--primary" id="kd_confirm_ok">
+                        <i class="fa-solid fa-check"></i><span>Confirm</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="dev_debug_panel" class="dev-debug-panel" style="display: none;">
+            <button type="button" id="dev_debug_toggle" class="dev-debug-toggle" title="Dev auth debug">
+                <i class="fa-solid fa-bug"></i> <span id="dev_debug_toggle_label">Dev</span>
+            </button>
+            <div id="dev_debug_body" class="dev-debug-body" style="display: none;">
+                <pre id="dev_debug_content" class="dev-debug-content"></pre>
+                <div class="dev-debug-actions">
+                    <button type="button" id="dev_api_v1" class="dev-debug-btn">v1</button>
+                    <button type="button" id="dev_api_v2" class="dev-debug-btn">v2</button>
+                    <button type="button" id="dev_api_default" class="dev-debug-btn">default</button>
+                    <button type="button" id="dev_debug_refresh" class="dev-debug-btn">↻</button>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>

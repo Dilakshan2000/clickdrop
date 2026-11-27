@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>ClickDrop — Item Specifics Preview</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="popup.css" />
+    <style>
+      /* Preview harness: force logged-in Item Specifics shell */
+      .loading-wrapper {
+        display: none !important;
+      }
+      #wrapper {
+        display: flex !important;
+      }
+      #login {
+        display: none !important;
+      }
+      #products,
+      #bulk,
+      #messages,
+      #settings,
+      #contact {
+        display: none !important;
+      }
+      #fixed_item_specifics {
+        display: block !important;
+      }
+      /* Local preview: keep the sidebar mark visible without extension-only paths */
+      #nav_bar_wrapper ul li.logo a:nth-child(1) {
+        background-image: url('../images/brand/mark.svg');
+      }
+    </style>
+    <link rel="stylesheet" href="theme.css" />
+  </head>
+  <body>
+    <div id="wrapper" class="is-logged-in">
+      <div id="nav_bar_wrapper">
+        <ul>
+          <li class="logo">
+            <a target="_blank" href="http://127.0.0.1:3000/"></a>
+            <div class="current_version">Cur. Version: 1.5.0.059</div>
+          </li>
+          <li>
+            <a id="products_li" href="#"
+              ><i class="fa-solid fa-box"></i><span>Products</span></a
+            >
+          </li>
+          <li>
+            <a id="bulk_li" href="#"
+              ><i class="fa-solid fa-layer-group"></i><span>Bulk</span></a
+            >
+          </li>
+          <li>
+            <a id="messages_li" href="#"
+              ><i class="fa-solid fa-envelope"></i><span>Messages</span></a
+            >
+          </li>
+          <li>
+            <a
+              target="_blank"
+              href="https://firetitle.net/title-builder/"
+              ><i class="fa-solid fa-wand-magic-sparkles"></i
+              ><span>Title Builder</span
+              ><i
+                class="fa-solid fa-arrow-up-right-from-square external-icon"
+              ></i
+            ></a>
+          </li>
+          <li class="active">
+            <a id="fixed_item_specifics_li" href="#"
+              ><i class="fa-solid fa-tags"></i><span>Item Specifics</span></a
+            >
+          </li>
+          <li>
+            <a id="settings_li" href="#"
+              ><i class="fa-solid fa-gear"></i><span>Settings</span></a
+            >
+          </li>
+          <li>
+            <a id="contact_li" href="#"
+              ><i class="fa-solid fa-address-card"></i
+              ><span>Contact Us</span></a
+            >
+          </li>
+          <li>
+            <a id="logout_button" href="#"
+              ><i class="fa-solid fa-arrow-right-from-bracket"></i
+              ><span>Logout</span></a
+            >
+          </li>
+        </ul>
+        <a
+          id="chat_link"
+          target="_blank"
+          href="http://127.0.0.1:3000/?chat_mode=show"
+        >
+          <i class="fa-regular fa-comment-dots"></i>
+          <span>Contact Support</span>
+        </a>
+      </div>
+      <div id="content">
+        <div id="fixed_item_specifics">
+          <h3 class="page_title">Item Specifics</h3>
+          <p class="item_specifics_page_hint">
+            Force specifics onto every eBay upload, or skip names copied from
+            the supplier listing.
+          </p>
+
+          <section
+            class="item_specifics_card"
+            aria-labelledby="item_specifics_include_title"
+          >
+            <div class="item_specifics_card_header">
+              <div>
+                <h4 id="item_specifics_include_title">Always include</h4>
+                <p class="item_specifics_section_hint">
+                  Added on every upload. Overrides the original when the name
+                  matches.
+                </p>
+              </div>
+              <div class="item_specifics_card_actions">
+                <span
+                  id="include_item_specifics_count"
+                  class="item_specifics_count"
+                  aria-live="polite"
+                  >0</span
+                >
+                <button
+                  type="button"
+                  id="include_item_specifics_search_toggle"
+                  class="kd-icon-btn"
+                  aria-label="Search included"
+                  data-tooltip="Search"
+                  aria-expanded="false"
+                  disabled
+                >
+                  <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  id="include_item_specifics_add_toggle"
+                  class="kd-icon-btn"
+                  aria-label="Add included item specific"
+                  data-tooltip="Add"
+                  aria-expanded="false"
+                >
+                  <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <div
+              id="include_item_specifics_search_panel"
+              class="item_specifics_panel"
+              hidden
+            >
+              <div class="search_field item_specifics_search_field">
+                <i
+                  class="fa-solid fa-magnifying-glass search_field_icon"
+                  aria-hidden="true"
+                ></i>
+                <input
+                  id="include_item_specifics_search"
+                  type="text"
+                  placeholder="Search included…"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+            <div
+              id="include_item_specifics_add_panel"
+              class="item_specifics_panel"
+              hidden
+            >
+              <div id="add_new" class="item_specifics_add_row">
+                <input
+                  type="text"
+                  id="new_item_specific_name"
+                  placeholder="Name"
+                  autocomplete="off"
+                />
+                <input
+                  type="text"
+                  id="new_item_specific_value"
+                  placeholder="Value"
+                  autocomplete="off"
+                />
+                <input
+                  id="add_new_item_specific"
+                  class="button_green"
+                  type="submit"
+                  value="Add"
+                />
+              </div>
+            </div>
+            <div id="info_div" class="info"></div>
+            <div id="list" class="item_specifics_chip_list"></div>
+            <div id="include_item_specifics_empty" class="item_specifics_empty">
+              No included item specifics yet.
+            </div>
+            <div
+              id="include_item_specifics_no_results"
+              class="item_specifics_empty"
+              hidden
+            >
+              No matches for that search.
+            </div>
+          </section>
+
+          <section
+            class="item_specifics_card item_specifics_card--avoid"
+            aria-labelledby="item_specifics_avoid_title"
+          >
+            <div class="item_specifics_card_header">
+              <div>
+                <h4 id="item_specifics_avoid_title">
+                  Avoid from original listing
+                </h4>
+                <p class="item_specifics_section_hint">
+                  Strip these names from the supplier product before upload.
+                </p>
+              </div>
+              <div class="item_specifics_card_actions">
+                <span
+                  id="excluded_item_specifics_count"
+                  class="item_specifics_count"
+                  aria-live="polite"
+                  >2</span
+                >
+                <button
+                  type="button"
+                  id="excluded_item_specifics_search_toggle"
+                  class="kd-icon-btn"
+                  aria-label="Search avoided"
+                  data-tooltip="Search"
+                  aria-expanded="false"
+                >
+                  <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  id="excluded_item_specifics_add_toggle"
+                  class="kd-icon-btn"
+                  aria-label="Add avoided name"
+                  data-tooltip="Add"
+                  aria-expanded="false"
+                >
+                  <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <div
+              id="excluded_item_specifics_search_panel"
+              class="item_specifics_panel"
+              hidden
+            >
+              <div class="search_field item_specifics_search_field">
+                <i
+                  class="fa-solid fa-magnifying-glass search_field_icon"
+                  aria-hidden="true"
+                ></i>
+                <input
+                  id="excluded_item_specifics_search"
+                  type="text"
+                  placeholder="Search avoided…"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+            <div
+              id="excluded_item_specifics_add_panel"
+              class="item_specifics_panel"
+              hidden
+            >
+              <div id="add_excluded_item_specific" class="item_specifics_add_row">
+                <input
+                  type="text"
+                  id="new_excluded_item_specific_name"
+                  placeholder="Name to skip"
+                  autocomplete="off"
+                />
+                <input
+                  id="add_new_excluded_item_specific"
+                  class="button_green"
+                  type="submit"
+                  value="Add"
+                />
+              </div>
+            </div>
+            <div id="excluded_info_div" class="info"></div>
+            <div id="excluded_list" class="item_specifics_chip_list">
+              <span class="item_specific_chip" data-search="cn">
+                <span class="item_specific_chip_label">CN</span>
+                <button
+                  type="button"
+                  class="item_specific_chip_remove"
+                  aria-label="Remove CN"
+                >
+                  <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+              </span>
+              <span class="item_specific_chip" data-search="origin">
+                <span class="item_specific_chip_label">Origin</span>
+                <button
+                  type="button"
+                  class="item_specific_chip_remove"
+                  aria-label="Remove Origin"
+                >
+                  <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+              </span>
+            </div>
+            <div
+              id="excluded_item_specifics_empty"
+              class="item_specifics_empty"
+              hidden
+            >
+              Nothing avoided yet — tap + to add names.
+            </div>
+            <div
+              id="excluded_item_specifics_no_results"
+              class="item_specifics_empty"
+              hidden
+            >
+              No matches for that search.
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <script>
+      function setPanelOpen(toggle, panel, open) {
+        toggle.classList.toggle('is-active', open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        panel.hidden = !open;
+        if (open) {
+          const input = panel.querySelector('input[type="text"]');
+          if (input) input.focus();
+        }
+      }
+
+      function bindToggle(toggleId, panelId, otherToggleId, otherPanelId) {
+        const toggle = document.getElementById(toggleId);
+        const panel = document.getElementById(panelId);
+        const otherToggle = document.getElementById(otherToggleId);
+        const otherPanel = document.getElementById(otherPanelId);
+        toggle.addEventListener('click', () => {
+          const willOpen = panel.hidden;
+          if (willOpen) setPanelOpen(otherToggle, otherPanel, false);
+          setPanelOpen(toggle, panel, willOpen);
+        });
+      }
+
+      bindToggle(
+        'include_item_specifics_search_toggle',
+        'include_item_specifics_search_panel',
+        'include_item_specifics_add_toggle',
+        'include_item_specifics_add_panel',
+      );
+      bindToggle(
+        'include_item_specifics_add_toggle',
+        'include_item_specifics_add_panel',
+        'include_item_specifics_search_toggle',
+        'include_item_specifics_search_panel',
+      );
+      bindToggle(
+        'excluded_item_specifics_search_toggle',
+        'excluded_item_specifics_search_panel',
+        'excluded_item_specifics_add_toggle',
+        'excluded_item_specifics_add_panel',
+      );
+      bindToggle(
+        'excluded_item_specifics_add_toggle',
+        'excluded_item_specifics_add_panel',
+        'excluded_item_specifics_search_toggle',
+        'excluded_item_specifics_search_panel',
+      );
+    </script>
+  </body>
+</html>
