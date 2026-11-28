@@ -171,7 +171,6 @@
         "libs/external-libs/browser-polyfill/browser-polyfill.min.js",
         "libs/utils/kaldropConfig.js",
         "libs/utils/extensionUpdate.js",
-        "libs/firebase/firebase-auth.js",
         "libs/utils/functions.js"
       ],
       "css": [
