@@ -638,7 +638,7 @@ function KdCleanBrandValue(v){
 function KdJunkSpec(e,t){const n=String(e||'').toLowerCase(),r=String(t||'').trim(),i=new Set(['help','help center','multi-language sites','multi language sites','browse by category','group','about us','contact us','customer service','payment','payment methods','shipping','returns','return policy','site map','language','currency','country/region','follow us','terms','privacy','privacy policy','cookie policy','feedback','my orders','order tracking','sell on aliexpress','download the app','top categories','featured selections','popular brands','special offers','daily deals','buyer central','report ipr','transparency center','law & compliance','information and contacts']);return i.has(n)||/^(help|about|contact|browse|multi[- ]?language|site|language|currency|follow|payment|shipping|return|terms|privacy|cookie|policy|order|buyer|sell|download|top|featured|popular|special|daily|report|transparency|law|information)/i.test(n)||/^(help center|help|multi[- ]language sites?|browse by category|group|about us|contact us|site map|language|currency|follow us|terms|privacy|customer service)$/i.test(r)||/https?:\/\/|www\.|aliexpress\.com|\.css|\.js/i.test(r)||r.length>240||r.split(/\s*[,|]\s*/).length>12}
 function KdNormalizeSpecs(e,t=!1){const n=[],r=new Set();for(const i of Array.isArray(e)?e:[]){if(!i||typeof i!=='object')continue;const o=KdSpecCanonicalName(i.name);let a=KdCleanSpecText(i.value).slice(0,240);if(!o||!a)continue;if(o==='Brand')a=KdCleanBrandValue(a);if((t||i.strict)&&!KdAllowedSpecName(o))continue;if(KdJunkSpec(o,a))continue;const s=o.toLowerCase();if(r.has(s))continue;r.add(s),n.push({name:o,value:a})}return n}
 function KdMergeSpecs(...e){const t=[],n=new Map();for(const r of e)for(const i of KdNormalizeSpecs(r)){const o=KdSpecCanonicalName(i.name),a=o.toLowerCase();if(!n.has(a)){const e={name:o,value:i.value};n.set(a,e),t.push(e);continue}const s=n.get(a),l=String(s.value).split(/\s*,\s*/);for(const e of String(i.value).split(/\s*,\s*/))e&&!l.some(t=>t.toLowerCase()===e.toLowerCase())&&l.length<12&&l.push(e);s.value=l.join(', ')}return t}
-function KdDetectProductType(e){const t=KdCleanSpecText(e).toLowerCase();if(/\b(tv|television|lcd tv|led tv|smart tv|android tv)\b|smart network|intelligent/i.test(t)&&/\btv\b|television|screen|display|inch/i.test(t))return'tv';if(/smartphone|mobile phone|cell phone|iphone|galaxy|smart phone/i.test(t))return'phone';if(/laptop|notebook|macbook/i.test(t))return'laptop';if(/tablet|ipad/i.test(t))return'tablet';if(/headphone|earbud|earphone|speaker|soundbar/i.test(t))return'audio';if(/camera|webcam|camcorder/i.test(t))return'camera';if(/smartwatch|watch/i.test(t))return'watch';return'generic'}
+function KdDetectProductType(e){const t=KdCleanSpecText(e).toLowerCase();if(/\b(tv|television|lcd tv|led tv|smart tv|android tv)\b|smart network|intelligent/i.test(t)&&/\btv\b|television|screen|display|inch/i.test(t))return'tv';if(/smartphone|mobile phone|cell phone|iphone|galaxy|smart phone/i.test(t))return'phone';if(/laptop|notebook|macbook/i.test(t))return'laptop';if(/tablet|ipad/i.test(t))return'tablet';if(/headphone|earbud|earphone|speaker|soundbar/i.test(t))return'audio';if(/camera|webcam|camcorder/i.test(t))return'camera';if(/\b(digital wall clock|wall clock|alarm clock|digital clock|table clock|desk clock|led clock|cuckoo clock|mantel clock|clock)\b/i.test(t))return'clock';if(/\b(lamp|light|led light|night light|ceiling light|pendant light|strip light|chandelier)\b/i.test(t))return'lighting';if(/\b(t-shirt|shirt|hoodie|sweatshirt|jacket|coat|sweater|dress|skirt|pants|jeans|shorts)\b/i.test(t))return'clothing';if(/\b(sneakers?|boots?|sandals?|shoes?|slippers?|footwear)\b/i.test(t))return'footwear';if(/\b(backpack|bag|handbag|shoulder bag|crossbody|wallet|purse|tote)\b/i.test(t))return'bag';if(/\b(smartwatch|watch)\b/i.test(t))return'watch';return'generic'}
 function KdInferBrand(e){
   const explicit=KdCleanSpecText(e).match(/\bbrand(?:\s*name)?\s*[:：]\s*([A-Za-z0-9][A-Za-z0-9_-]{1,20})/i);
   if(explicit)return KdCleanBrandValue(explicit[1]);
@@ -719,9 +719,53 @@ function KdFallbackSpecsForProduct(product){
     if (storage) add('Storage Capacity', storage[1] + ' ' + storage[2].toUpperCase());
     if (/windows\s*\d+/i.test(text)) add('Operating System', text.match(/windows\s*\d+/i)[0]);
     if (colors.length) add('Color', colors.join(', '));
+  } else if (type === 'clock') {
+    add('Type', /wall clock/i.test(nameLower) ? 'Wall Clock' : /alarm clock/i.test(nameLower) ? 'Alarm Clock' : /table clock|desk clock/i.test(nameLower) ? 'Table Clock' : 'Digital Clock');
+    add('Display', /analog(?:ue)?/i.test(lower) ? 'Analogue' : 'Digital');
+    add('Power Source', /usb/i.test(lower) ? 'USB' : /battery/i.test(lower) ? 'Battery' : /solar/i.test(lower) ? 'Solar' : 'Electrical');
+    add('Movement', /quartz/i.test(lower) ? 'Quartz (Electronic)' : 'Digital');
+    add('Material', /metal/i.test(lower) ? 'Metal' : /wood/i.test(lower) ? 'Wood' : 'Plastic');
+    add('Shape', /round/i.test(lower) ? 'Round' : /square/i.test(lower) ? 'Square' : 'Rectangle');
+    add('Style', 'Modern');
+    add('Theme', 'Modern');
+    add('Room', 'Living Room, Bedroom, Home Office/Study');
+    const features = [];
+    if (/12\/24|12[- ]hour|24[- ]hour/i.test(text)) { features.push('12-Hour Display'); features.push('24-Hour Display'); }
+    if (/temp/i.test(text)) features.push('Temperature Display');
+    if (/humid/i.test(text)) features.push('Humidity Display');
+    if (/dimmer/i.test(text)) features.push('Dimmer');
+    if (/alarm/i.test(text)) features.push('Alarm');
+    if (/date|calendar|week/i.test(text)) features.push('Date/Calendar');
+    if (/\bled\b/i.test(text)) features.push('LED');
+    if (features.length) add('Features', features.join(', '));
+    if (colors.length) add('Color', colors.join(', '));
+  } else if (type === 'lighting') {
+    add('Type', /ceiling/i.test(nameLower) ? 'Ceiling Light' : /pendant/i.test(nameLower) ? 'Pendant Light' : /night/i.test(nameLower) ? 'Night Light' : /desk|table/i.test(nameLower) ? 'Table Lamp' : 'LED Light');
+    add('Lighting Technology', 'LED');
+    add('Power Source', /usb/i.test(lower) ? 'USB' : /solar/i.test(lower) ? 'Solar' : /battery/i.test(lower) ? 'Battery' : 'Hardwired');
+    add('Material', /aluminum/i.test(lower) ? 'Aluminum' : /metal/i.test(lower) ? 'Metal' : 'Plastic');
+    add('Room', 'Living Room, Bedroom, Home Office/Study');
+    if (colors.length) add('Color', colors.join(', '));
+  } else if (type === 'clothing') {
+    const cType = name.match(/\b(t-shirt|shirt|hoodie|sweatshirt|jacket|coat|sweater|dress|skirt|pants|jeans|shorts)\b/i);
+    add('Type', cType ? cType[0].replace(/^./, (c) => c.toUpperCase()) : 'T-Shirt');
+    add('Department', /women/i.test(nameLower) ? 'Women' : /men/i.test(nameLower) ? 'Men' : 'Unisex Adults');
+    add('Material', /cotton/i.test(lower) ? 'Cotton' : /polyester/i.test(lower) ? 'Polyester' : 'Cotton Blend');
+    add('Style', 'Casual');
+    if (colors.length) add('Color', colors.join(', '));
+  } else if (type === 'footwear') {
+    add('Type', /sneakers?/i.test(nameLower) ? 'Sneakers' : /boots?/i.test(nameLower) ? 'Boots' : /sandals?/i.test(nameLower) ? 'Sandals' : 'Athletic Shoes');
+    add('Department', /women/i.test(nameLower) ? 'Women' : /men/i.test(nameLower) ? 'Men' : 'Unisex Adults');
+    add('Style', 'Sneaker');
+    if (colors.length) add('Color', colors.join(', '));
+  } else if (type === 'bag') {
+    add('Type', /backpack/i.test(nameLower) ? 'Backpack' : /crossbody/i.test(nameLower) ? 'Crossbody Bag' : /shoulder/i.test(nameLower) ? 'Shoulder Bag' : /tote/i.test(nameLower) ? 'Tote Bag' : /wallet/i.test(nameLower) ? 'Wallet' : 'Handbag');
+    add('Department', /women/i.test(nameLower) ? 'Women' : /men/i.test(nameLower) ? 'Men' : 'Unisex Adults');
+    add('Material', /leather/i.test(lower) ? 'Leather' : /canvas/i.test(lower) ? 'Canvas' : 'Nylon');
+    if (colors.length) add('Color', colors.join(', '));
   } else {
-    const typeWord = name.match(/\b(earbuds?|headphones?|speaker|stand|camera|watch|tablet|laptop|phone|tv)\b/i);
-    if (typeWord) add('Type', typeWord[0].replace(/^./, (char) => char.toUpperCase()));
+    const typeWord = name.match(/\b(digital wall clock|wall clock|alarm clock|digital clock|table clock|desk clock|ceiling light|table lamp|night light|strip light|wireless earbuds?|earbuds?|headphones?|bluetooth speaker|speaker|smartphone|tablet|laptop|smartwatch|t-shirt|hoodie|jacket|dress|pants|jeans|sneakers?|boots?|backpack|crossbody bag|shoulder bag|wallet|handbag|chef(?:'s)? knife|kitchen knife|knife|water bottle|tumbler|mug|yoga mat|screwdriver|drill|action figure|plush toy|stand|camera|watch|phone|tv)\b/i);
+    if (typeWord) add('Type', typeWord[0].split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' '));
     if (colors.length) add('Color', colors.join(', '));
     if (/bluetooth/i.test(lower)) add('Connectivity', /5\.[0-3]/i.test(text) ? 'Bluetooth ' + text.match(/5\.[0-3]/i)[0] : 'Bluetooth');
     if (/wi-?fi/i.test(lower)) add('Connectivity', 'Wi-Fi');
