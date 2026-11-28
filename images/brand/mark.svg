@@ -10,6 +10,8 @@
       <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
     </radialGradient>
   </defs>
+  <!-- Orange accent box -->
+  <rect x="2" y="2" width="124" height="124" rx="32" fill="#ff9302" stroke="#f84f02" stroke-width="2"/>
   <rect x="4" y="4" width="120" height="120" rx="30" fill="#ff9302"/>
   <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#cd-tile)"/>
   <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#cd-halo)"/>
